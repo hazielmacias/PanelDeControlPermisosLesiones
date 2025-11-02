@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Lesiones y Permisos - Teotihuacán</title>
+
+  <!-- Fuente moderna -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <!-- Estilos del Panel -->
+  <link rel="stylesheet" href="panel-lesiones-permisos.css" />
+</head>
+<body>
+  <!-- Pantalla de carga -->
+  <div id="loadingScreen" class="loading-screen">
+    <div class="loading-content">
+      <img src="https://cdn.shopify.com/s/files/1/0763/5392/9451/files/03_TEOTIHUACAN_-_Fuerzas_Basicas.png?v=1749841591" alt="Teotihuacán Logo" class="loading-logo">
+      <div class="loading-spinner"></div>
+      <h3 class="loading-text">Cargando registros...</h3>
+      <p class="loading-subtext">Por favor espera un momento</p>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-left">
+      <img
+        src="https://cdn.shopify.com/s/files/1/0763/5392/9451/files/03_TEOTIHUACAN_-_Fuerzas_Basicas.png?v=1749841591"
+        alt="Logo Teotihuacán"
+        class="logo"
+      />
+      <h1 class="header-title">Panel de Lesiones y Permisos</h1>
+    </div>
+    <div class="header-buttons">
+      <button id="updateNotificationBtn" class="header-btn update-btn hidden" title="Actualizar datos">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+        </svg>
+        <span class="btn-text">Actualizar</span>
+      </button>
+      <button id="btnExportarPDF" class="header-btn export-btn" title="Exportar a PDF">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="12" y1="18" x2="12" y2="12"/>
+          <line x1="9" y1="15" x2="15" y2="15"/>
+        </svg>
+        <span class="btn-text">Exportar PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Indicador de estado Firebase -->
+  <div id="firebaseStatus" class="firebase-status">
+    <svg class="status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M12 6v6l4 2"/>
+    </svg>
+    <span>Conectando a Firebase...</span>
+  </div>
+
+  <!-- CONTENIDO -->
+  <main class="registros-container">
+    <!-- Tabs de navegación -->
+    <div class="tabs-container">
+      <button class="tab-btn active" data-tab="lesiones">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+        </svg>
+        <span>Lesiones</span>
+        <span class="tab-badge" id="badgeLesiones">0</span>
+      </button>
+      <button class="tab-btn" data-tab="permisos">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <span>Permisos</span>
+        <span class="tab-badge" id="badgePermisos">0</span>
+      </button>
+    </div>
+
+    <!-- TAB: LESIONES -->
+    <div class="tab-content active" id="tab-lesiones">
+      <!-- Resumen estadístico de lesiones -->
+      <div class="registros-summary">
+        <div class="summary-card total">
+          <div class="summary-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            </svg>
+          </div>
+          <div class="summary-info">
+            <div class="summary-number" id="totalLesiones">0</div>
+            <div class="summary-label">Total Lesiones</div>
+          </div>
+        </div>
+        <div class="summary-card activas">
+          <div class="summary-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          <div class="summary-info">
+            <div class="summary-number" id="lesionesActivas">0</div>
+            <div class="summary-label">Lesiones Activas</div>
+          </div>
+        </div>
+        <div class="summary-card recuperadas">
+          <div class="summary-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+          <div class="summary-info">
+            <div class="summary-number" id="lesionesRecuperadas">0</div>
+            <div class="summary-label">Recuperados</div>
+          </div>
+        </div>
+        <div class="summary-card graves">
+          <div class="summary-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+          </div>
+          <div class="summary-info">
+            <div class="summary-number" id="lesionesGraves">0</div>
+            <div class="summary-label">Nivel Alto (7+)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controles de filtrado para lesiones -->
+      <div class="registros-controls">
+        <div class="filtros-grid">
+          <div class="rc-input-wrap">
+            <svg class="rc-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input
+              type="text"
+              id="buscadorLesiones"
+              placeholder="Buscar por nombre..."
+            />
+          </div>
+          
+          <div class="rc-select-wrap">
+            <select id="filtroCategoriasLesiones">
+              <option value="">Todas las categorías</option>
+              <option value="Alebrijes TDP">Alebrijes TDP</option>
+              <option value="Soles TDP">Soles TDP</option>
+              <option value="Sub-18">Sub-18</option>
+              <option value="Sub-16">Sub-16</option>
+              <option value="Sub-14">Sub-14</option>
+            </select>
+          </div>
+
+          <div class="rc-select-wrap">
+            <select id="filtroTipoLesion">
+              <option value="">Todos los tipos</option>
+              <option value="Muscular">Muscular</option>
+              <option value="Articular">Articular</option>
+              <option value="Ligamento">Ligamento</option>
+              <option value="Contusión">Contusión</option>
+              <option value="Fractura">Fractura</option>
+              <option value="Esguince">Esguince</option>
+              <option value="Otra">Otra</option>
+            </select>
+          </div>
+
+          <div class="rc-select-wrap">
+            <select id="filtroEstadoLesion">
+              <option value="">Todos los estados</option>
+              <option value="activa">Activa</option>
+              <option value="recuperada">Recuperada</option>
+              <option value="en_tratamiento">En Tratamiento</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filtros-fecha-row">
+          <button class="btn-limpiar" id="btnLimpiarFiltrosLesiones">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="1 4 1 10 7 10"/>
+              <polyline points="23 20 23 14 17 14"/>
+              <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/>
+            </svg>
+            <span>Limpiar Filtros</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="registros-count" id="lesionesCount"></p>
+
+      <!-- Tabla de lesiones -->
+      <div class="tabla-container">
+        <table class="tabla-registros">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Nombre</th>
+              <th>Categoría</th>
+              <th>Tipo Lesión</th>
+              <th>Zona</th>
+              <th>Nivel Dolor</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="lesionesTabla">
+            <tr>
+              <td colspan="8" class="no-registros">Cargando registros...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB: PERMISOS -->
+    <div class="tab-content" id="tab-permisos">
+      <!-- Resumen estadístico de permisos -->
+      <div class="registros-summary">
+        <div class="summary-card total">
+          <div class="summary-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+          </div>
+          <div class="summary-info">
+            <div class="summary-number" id="totalPermisos">0</div>
+            <div class="summary-label">Total Permisos</div>
+          </div>
+        </div>
+        <div class="summary-card pendientes-permisos">
+          <div class="summary-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          <div class="summary-info">
+            <div class="summary-number" id="permisosPendientes">0</div>
+            <div class="summary-label">Pendientes</div>
+          </div>
+        </div>
+        <div class="summary-card aprobados">
+          <div class="summary-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+          <div class="summary-info">
+            <div class="summary-number" id="permisosAprobados">0</div>
+            <div class="summary-label">Aprobados</div>
+          </div>
+        </div>
+        <div class="summary-card rechazados">
+          <div class="summary-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </div>
+          <div class="summary-info">
+            <div class="summary-number" id="permisosRechazados">0</div>
+            <div class="summary-label">Rechazados</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controles de filtrado para permisos -->
+      <div class="registros-controls">
+        <div class="filtros-grid">
+          <div class="rc-input-wrap">
+            <svg class="rc-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input
+              type="text"
+              id="buscadorPermisos"
+              placeholder="Buscar por nombre..."
+            />
+          </div>
+          
+          <div class="rc-select-wrap">
+            <select id="filtroCategoriasPermisos">
+              <option value="">Todas las categorías</option>
+              <option value="Alebrijes TDP">Alebrijes TDP</option>
+              <option value="Soles TDP">Soles TDP</option>
+              <option value="Sub-18">Sub-18</option>
+              <option value="Sub-16">Sub-16</option>
+              <option value="Sub-14">Sub-14</option>
+            </select>
+          </div>
+
+          <div class="rc-select-wrap">
+            <select id="filtroMotivoPermiso">
+              <option value="">Todos los motivos</option>
+              <option value="Académico">Académico</option>
+              <option value="Médico">Médico / Salud</option>
+              <option value="Familiar">Familiar</option>
+              <option value="Personal">Personal</option>
+              <option value="Viaje">Viaje</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+
+          <div class="rc-select-wrap">
+            <select id="filtroEstadoPermiso">
+              <option value="">Todos los estados</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="aprobado">Aprobado</option>
+              <option value="rechazado">Rechazado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filtros-fecha-row">
+          <button class="btn-limpiar" id="btnLimpiarFiltrosPermisos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="1 4 1 10 7 10"/>
+              <polyline points="23 20 23 14 17 14"/>
+              <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/>
+            </svg>
+            <span>Limpiar Filtros</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="registros-count" id="permisosCount"></p>
+
+      <!-- Tabla de permisos -->
+      <div class="tabla-container">
+        <table class="tabla-registros">
+          <thead>
+            <tr>
+              <th>Fecha Registro</th>
+              <th>Nombre</th>
+              <th>Categoría</th>
+              <th>Motivo</th>
+              <th>Fecha Inicio</th>
+              <th>Fecha Fin</th>
+              <th>Días</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="permisosTabla">
+            <tr>
+              <td colspan="9" class="no-registros">Cargando registros...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL DETALLE -->
+  <div id="registroModal" class="registro-modal" aria-hidden="true">
+    <div class="registro-modal-backdrop" data-close="true"></div>
+    <div class="registro-modal-card">
+      <button class="registro-modal-close" data-close="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+      
+      <div class="registro-modal-header">
+        <h3 id="registroModalTitulo">Detalle del Registro</h3>
+        <div class="estado-badge-container">
+          <span class="estado-badge" id="registroEstadoBadge">Pendiente</span>
+        </div>
+      </div>
+
+      <!-- Contenido dinámico -->
+      <div class="registro-modal-body" id="modalBody">
+        <!-- Se llena dinámicamente -->
+      </div>
+
+      <!-- Footer con acciones -->
+      <div class="registro-modal-footer" id="modalFooter">
+        <!-- Se llena dinámicamente según el tipo -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Configuration -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js';
+    import { 
+      getFirestore, 
+      collection, 
+      getDocs, 
+      doc, 
+      updateDoc, 
+      deleteDoc, 
+      onSnapshot, 
+      query, 
+      orderBy 
+    } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA6vT7FF4O3v9ih9hy15uQJ_5AxsQJAZdQ",
+      authDomain: "paneldecontrolpermisos.firebaseapp.com",
+      projectId: "paneldecontrolpermisos",
+      storageBucket: "paneldecontrolpermisos.firebasestorage.app",
+      messagingSenderId: "317351539953",
+      appId: "1:317351539953:web:d005d8ab379d80092e2550"
+    };
+
+    console.log('🔥 Inicializando Firebase...');
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      console.log('✅ Firebase inicializado correctamente');
+
+      window.firebaseApp = app;
+      window.firebaseDB = db;
+      window.firebaseCollection = collection;
+      window.firebaseGetDocs = getDocs;
+      window.firebaseDoc = doc;
+      window.firebaseUpdateDoc = updateDoc;
+      window.firebaseDeleteDoc = deleteDoc;
+      window.firebaseOnSnapshot = onSnapshot;
+      window.firebaseQuery = query;
+      window.firebaseOrderBy = orderBy;
+
+      window.dispatchEvent(new Event('firebaseReady'));
+
+      const statusEl = document.getElementById('firebaseStatus');
+      statusEl.innerHTML = `
+        <svg class="status-icon success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span>Conectado a Firebase</span>
+      `;
+      statusEl.classList.add('success');
+      
+      setTimeout(() => {
+        statusEl.style.display = 'none';
+      }, 3000);
+
+    } catch (error) {
+      console.error('❌ Error Firebase:', error);
+      const statusEl = document.getElementById('firebaseStatus');
+      statusEl.innerHTML = `
+        <svg class="status-icon error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="15" y1="9" x2="9" y2="15"/>
+          <line x1="9" y1="9" x2="15" y2="15"/>
+        </svg>
+        <span>Error de conexión: ${error.message}</span>
+      `;
+      statusEl.classList.add('error');
+    }
+  </script>
+
+  <!-- jsPDF Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- Main Script -->
+  <script src="panel-lesiones-permisos.js"></script>
+</body>
+</html>
